@@ -1,0 +1,24 @@
+{
+  "video": "nemasket_normal 2.mp4",
+  "frames": 512,
+  "fps": 29.889781430973287,
+  "conf": 0.25,
+  "yolo": {
+    "model": "YOLO11s (CNN)",
+    "detections": 810,
+    "mean_det_conf": 0.6671096296296296,
+    "median_det_conf": 0.69785,
+    "mean_in_frame": 1.58203125,
+    "max_in_frame": 4,
+    "frames_with_fish": 483
+  },
+  "rfdetr": {
+    "model": "RF-DETR-S (ViT)",
+    "detections": 1194,
+    "mean_det_conf": 0.6561404522613065,
+    "median_det_conf": 0.6568499999999999,
+    "mean_in_frame": 2.33203125,
+    "max_in_frame": 5,
+    "frames_with_fish": 506
+  }
+}

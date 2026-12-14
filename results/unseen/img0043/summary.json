@@ -1,0 +1,24 @@
+{
+  "video": "IMG_0043.MOV",
+  "frames": 1350,
+  "fps": 29.983342587451414,
+  "conf": 0.25,
+  "yolo": {
+    "model": "YOLO11s (CNN)",
+    "detections": 11796,
+    "mean_det_conf": 0.668633511359783,
+    "median_det_conf": 0.713,
+    "mean_in_frame": 8.737777777777778,
+    "max_in_frame": 17,
+    "frames_with_fish": 1348
+  },
+  "rfdetr": {
+    "model": "RF-DETR-S (ViT)",
+    "detections": 9795,
+    "mean_det_conf": 0.6597754670750382,
+    "median_det_conf": 0.7021,
+    "mean_in_frame": 7.2555555555555555,
+    "max_in_frame": 15,
+    "frames_with_fish": 1331
+  }
+}

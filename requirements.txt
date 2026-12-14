@@ -14,3 +14,5 @@ matplotlib
 pyyaml
 tqdm
 pytest
+open_clip_torch>=2.24
+scikit-learn>=1.3

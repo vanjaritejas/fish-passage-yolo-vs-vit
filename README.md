@@ -46,6 +46,50 @@ Full tables, including precision, recall, counting error and latency: [`results/
 
 In the dense, milling school, ByteTrack IDs fragment: there are many more unique track IDs than real fish. Count fish per frame or across a crossing line, not by unique IDs. The `*_counts.json` files in `results/temporal/videos/` hold the raw numbers.
 
+## Testing on new, unseen sites
+
+Both models (trained only on the two Milford videos) were run unchanged on two
+videos from other fishways, with no labels. `scripts/09_infer_video.py` writes
+an annotated side-by-side video, a per-detection CSV (frame, time, track ID,
+box, detection confidence) and a summary.
+
+| Video | Footage | YOLO11s | RF-DETR-S (ViT) |
+|---|---|---|---|
+| Nemasket River, 17 s, 426×240 fixed underwater cam | few, clearly visible fish | **Flags a white tag on the wall as a fish in 470/512 frames** (mean conf 0.68); finds 340 other detections | Tag flagged in 39 frames (conf 0.43); 1,155 fish detections |
+| `IMG_0043`, 45 s, 1080×1920 handheld phone, turbulent water | dense, motion-blurred school | 8.7 fish/frame, extra large boxes on the orange grating | 7.3 fish/frame, tighter boxes, 0.80–0.94 conf on clear fish |
+
+This repeats the cross-video finding: **the ViT detector transfers to new
+cameras far better than the CNN**. On the Nemasket camera, YOLO is unusable
+without retraining. Raw numbers are in `results/unseen/*/summary.json` and
+`detections_*.csv`.
+
+```bash
+python scripts/09_infer_video.py --video path/to/video.mp4 --name mysite
+```
+
+## Herring vs non-herring
+
+Each tracked fish can be labelled **herring** (river herring: alewife or
+blueback herring) or **non-herring**, with a probability. The probability is
+averaged over the track, so one blurry frame cannot flip the label.
+
+**Zero-shot does not work here.** BioCLIP 2 prompted with species names gave
+clearly visible river herring a herring probability of only 0.01–0.09, and
+mostly predicted salmon, eel or lamprey. So the classifier is a
+logistic-regression probe on BioCLIP 2 (ViT-L/14) image embeddings, trained
+from a few hundred hand-labelled fish:
+
+```bash
+# 1. track fish and export up to 4 crops per fish (264 fish from the 4 videos)
+python scripts/10_export_crops.py --video passage_1=data/videos/passage_1.mov \
+    --video passage_2=data/videos/passage_2.mp4 --video site3=IMG_0043.MOV --video nemasket=nemasket.mp4
+# 2. open data/crops/label.html, press H / N / U per fish, download herring_labels.json into data/crops/
+# 3. train + cross-validate (grouped by fish, and leave-one-video-out)
+python scripts/11_train_species.py
+# 4. re-run inference: boxes are now green "herring 0.93" / orange "non-herring 0.81"
+python scripts/09_infer_video.py --video IMG_0043.MOV --name site3
+```
+
 ## Pipeline
 
 ```
@@ -72,6 +116,9 @@ In the dense, milling school, ByteTrack IDs fragment: there are many more unique
 | 6 | `scripts/06_evaluate.py` | Same code scores both models: pycocotools mAP, P/R/F1 at conf 0.25, counting MAE, latency |
 | 7 | `scripts/07_track_count.py` | Each detector + ByteTrack → unique-fish counts and a side-by-side video/GIF |
 | 8 | `scripts/08_report.py` | Markdown tables and the comparison chart |
+| 9 | `scripts/09_infer_video.py` | Any new video → tracked detections with confidence (+ herring label once trained) |
+| 10 | `scripts/10_export_crops.py` | Per-track fish crops + a one-key labelling page |
+| 11 | `scripts/11_train_species.py` | BioCLIP 2 embeddings + logistic-regression herring probe, grouped CV |
 
 All settings live in [`configs/config.yaml`](configs/config.yaml).
 

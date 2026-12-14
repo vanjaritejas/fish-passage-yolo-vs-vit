@@ -16,3 +16,13 @@ __pycache__/
 .ipynb_checkpoints/
 .DS_Store
 .venv/
+
+# local tooling
+.claude/
+# labelling crops (regenerate with scripts/10_export_crops.py)
+data/crops/*/
+data/crops/label.html
+# unseen-video demos (footage may not be ours to publish)
+results/unseen/*/*.mp4
+results/unseen/*/*.gif
+models/*.pt
