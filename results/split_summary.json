@@ -1,0 +1,44 @@
+{
+  "temporal": {
+    "train": {
+      "images": 559,
+      "boxes": 4131
+    },
+    "val": {
+      "images": 120,
+      "boxes": 955
+    },
+    "test": {
+      "images": 119,
+      "boxes": 1237
+    }
+  },
+  "cross_1to2": {
+    "train": {
+      "images": 460,
+      "boxes": 1180
+    },
+    "val": {
+      "images": 81,
+      "boxes": 199
+    },
+    "test": {
+      "images": 287,
+      "boxes": 5307
+    }
+  },
+  "cross_2to1": {
+    "train": {
+      "images": 235,
+      "boxes": 3997
+    },
+    "val": {
+      "images": 42,
+      "boxes": 1090
+    },
+    "test": {
+      "images": 551,
+      "boxes": 1390
+    }
+  }
+}

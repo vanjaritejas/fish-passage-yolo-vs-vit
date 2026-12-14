@@ -1,0 +1,15 @@
+{
+  "yolo": {
+    "model": "YOLO11s (CNN)",
+    "unique_tracks": 129,
+    "mean_in_frame": 29.11627906976744,
+    "max_in_frame": 35
+  },
+  "rfdetr": {
+    "model": "RF-DETR-S (ViT)",
+    "unique_tracks": 125,
+    "mean_in_frame": 27.75968992248062,
+    "max_in_frame": 36
+  },
+  "frames": 129
+}

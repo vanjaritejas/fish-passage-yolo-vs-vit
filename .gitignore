@@ -1,0 +1,18 @@
+# raw videos and generated data (re-created by the pipeline)
+data/videos/*
+!data/videos/README.md
+data/frames/
+data/labels_auto/
+data/datasets/
+runs/
+results/autolabel_viz/
+results/*/videos/*.mp4
+results/*/preds_*.json
+*.pt
+*.pth
+*.onnx
+__pycache__/
+*.pyc
+.ipynb_checkpoints/
+.DS_Store
+.venv/

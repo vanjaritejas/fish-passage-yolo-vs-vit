@@ -1,0 +1,60 @@
+# Central configuration for the whole pipeline.
+seed: 42
+classes: [fish]
+
+videos:
+  passage_1: data/videos/passage_1.mov
+  passage_2: data/videos/passage_2.mp4
+
+frames:
+  out_dir: data/frames
+  every_n: 3            # keep 1 of every 3 frames (30 fps -> 10 fps)
+  max_side: 1280        # downscale long side before saving
+
+autolabel:
+  model: IDEA-Research/grounding-dino-base
+  prompt: "a fish."
+  box_threshold: 0.22
+  text_threshold: 0.20
+  nms_iou: 0.5
+  min_area_frac: 0.0015   # drop tiny specks/bubbles
+  max_area_frac: 0.35     # drop "whole tank" boxes
+  out_dir: data/labels_auto   # YOLO txt per frame
+  review_dir: data/labels     # final labels used for training (auto copied here, then human-reviewed)
+
+splits:
+  out_dir: data/datasets
+  # temporal split inside each video, with a gap (in sampled frames) between blocks
+  train: 0.70
+  val: 0.15
+  test: 0.15
+  gap_frames: 10          # 10 sampled frames = 1 s of video
+  experiments:
+    temporal: {}                                  # both videos, time-based split
+    cross_1to2: {train: [passage_1], test: [passage_2]}
+    cross_2to1: {train: [passage_2], test: [passage_1]}
+
+yolo:
+  model: yolo11s.pt
+  epochs: 40            # sized for an Apple M5 laptop; raise on a CUDA GPU
+  imgsz: 640
+  batch: 16
+  patience: 15
+  device: mps
+
+rfdetr:
+  variant: RFDETRSmall     # DINOv2 ViT backbone
+  epochs: 12
+  batch_size: 2            # 16 GB Mac: small batch + accumulation (effective 16)
+  grad_accum_steps: 8
+  expanded_scales: false   # multi-scale up to 512 only; larger scales exhausted memory
+  num_workers: 0
+  lr: 1.0e-4
+  resolution: 512
+  device: mps
+
+eval:
+  conf: 0.25           # operating point for P/R/F1 and counting
+  iou_match: 0.5
+  speed_warmup: 10
+  speed_iters: 100
